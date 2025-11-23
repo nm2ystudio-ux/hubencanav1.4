@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <title>Hub Data Banjir Murid - HEM SKCM</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    *{box-sizing:border-box;font-family:system-ui,Arial,sans-serif;}
+    body{margin:0;padding:0;background:#f4f6f8;color:#222;}
+    header{background:#0b5ed7;color:#fff;padding:12px 16px;}
+    header h1{margin:0;font-size:18px;}
+    header small{opacity:.9;}
+    main{padding:12px 16px;max-width:1200px;margin:0 auto;}
+    .grid{display:grid;grid-template-columns:1fr 2fr;gap:12px;}
+    @media(max-width:900px){.grid{grid-template-columns:1fr;}}
+    .card{background:#fff;border-radius:8px;padding:12px 14px;
+      box-shadow:0 1px 3px rgba(0,0,0,.08);}
+    .card h2{margin:0 0 8px;font-size:16px;}
+    label{display:block;font-size:13px;margin:6px 0 2px;}
+    input,select,textarea{
+      width:100%;padding:6px 8px;border-radius:4px;
+      border:1px solid #ccd4dd;font-size:13px;
+    }
+    textarea{min-height:48px;resize:vertical;}
+    .row{display:flex;gap:8px;}
+    .row > div{flex:1;}
+    button{
+      border:none;border-radius:4px;padding:8px 10px;
+      font-size:13px;cursor:pointer;
+    }
+    .btn-primary{background:#0b5ed7;color:#fff;}
+    .btn-secondary{background:#e9ecef;color:#222;}
+    .btn-danger{background:#dc3545;color:#fff;}
+    .btn-small{padding:4px 7px;font-size:12px;}
+    .muted{font-size:11px;color:#6c757d;}
+
+    .summary-wrap{
+      display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 10px;
+    }
+    .chip{
+      display:inline-flex;flex-direction:column;justify-content:center;
+      padding:10px 14px;border-radius:10px;font-size:13px;
+      background:#e9f3ff;min-width:130px;
+      box-shadow:0 1px 2px rgba(0,0,0,.05);
+    }
+    .chip span{
+      font-weight:700;font-size:18px;margin-bottom:2px;
+    }
+    .chip small{font-size:12px;color:#445;}
+
+    table{width:100%;border-collapse:collapse;font-size:12px;}
+    th,td{border-bottom:1px solid #e3e6ea;padding:4px 6px;text-align:left;}
+    th{background:#f1f3f5;font-weight:600;position:sticky;top:0;z-index:1;}
+    tr:hover{background:#f8f9fa;}
+    .badge{display:inline-block;padding:2px 6px;
+      border-radius:999px;font-size:11px;}
+    .badge-ok{background:#d1e7dd;color:#0f5132;}
+    .badge-alert{background:#fff3cd;color:#664d03;}
+    .badge-danger{background:#f8d7da;color:#842029;}
+
+    .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px;}
+    .toolbar input,.toolbar select{max-width:190px;}
+    input[type="file"]{font-size:11px;}
+  </style>
+</head>
+<body>
+<header>
+  <h1>Hub Data Banjir Murid <small>- HEM SKCM</small></h1>
+</header>
+
+<main>
+  <div class="grid">
+    <!-- Borang -->
+    <section class="card">
+      <h2>Rekod / Kemaskini Murid Terkesan</h2>
+      <p class="muted">
+        Contoh: Muhammad Dayyan Nufail b. Muhammad Fariza, 1 MARWA, PT939 Jalan Kota Jembal.
+      </p>
+
+      <input type="hidden" id="recordId">
+
+      <label>Nama Murid</label>
+      <div class="row">
+        <div>
+          <input id="namaMurid" placeholder="Nama penuh mengikut APDM">
+        </div>
+        <div style="flex:0 0 auto;">
+          <button class="btn-secondary btn-small" onclick="autoFillByName()">Auto isi dari Nama</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Kelas</label>
+          <select id="kelas"></select>
+        </div>
+        <div>
+          <label>Tarikh Mula Terlibat</label>
+          <input id="tarikhMula" type="date">
+        </div>
+      </div>
+
+      <label>Alamat Terkesan</label>
+      <textarea id="alamat" placeholder="Alamat rumah / lokasi terkesan banjir"></textarea>
+
+      <label>No Telefon Penjaga</label>
+      <input id="telPenjaga" placeholder="Contoh: 01X-XXXXXXX">
+
+      <div class="row">
+        <div>
+          <label>Status Keselamatan Murid</label>
+          <select id="statusKeselamatan">
+            <option value="">-- Pilih --</option>
+            <option>Selamat</option>
+            <option>Cedera ringan</option>
+            <option>Cedera serius</option>
+          </select>
+        </div>
+        <div>
+          <label>Status Penempatan</label>
+          <select id="statusPenempatan">
+            <option value="">-- Pilih --</option>
+            <option>Di rumah sendiri</option>
+            <option>Berpindah ke rumah ibu</option>
+            <option>Berpindah ke rumah saudara</option>
+            <option>Di PPS</option>
+          </select>
+        </div>
+      </div>
+
+      <label>Lokasi PPS (jika ada)</label>
+      <input id="lokasiPps" placeholder="Contoh: PPS SK Chicha Menyabong">
+
+      <div class="row">
+        <div>
+          <label>Tarikh Status Terkini</label>
+          <input id="tarikhStatus" type="date">
+        </div>
+        <div>
+          <label>Status Terkini</label>
+          <select id="statusTerkini">
+            <option value="">-- Pilih --</option>
+            <option>Masih terkesan</option>
+            <option>Pulang</option>
+            <option>PPS bertukar</option>
+            <option>Kembali sekolah</option>
+          </select>
+        </div>
+      </div>
+
+      <label>Tindakan / Cadangan</label>
+      <textarea id="tindakan" placeholder="Contoh: Telah hubungi penjaga, dicadang bantuan pakaian sekolah."></textarea>
+
+      <label>Pegawai / Guru Bertanggungjawab</label>
+      <input id="pegawai" placeholder="Contoh: GPK HEM / Guru Kelas">
+
+      <label>Catatan Tambahan</label>
+      <textarea id="catatan"></textarea>
+
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-primary" onclick="saveRecord()">Simpan / Kemaskini</button>
+        <button class="btn-secondary" onclick="resetForm()">Kosongkan Borang</button>
+      </div>
+      <p class="muted" style="margin-top:6px;">
+        Data disimpan dalam pelayar (localStorage). Boleh import senarai murid (master), eksport CSV dan cetak laporan.
+      </p>
+    </section>
+
+    <!-- Senarai & Dashboard -->
+    <section class="card">
+      <h2>Ringkasan & Senarai Murid Terkesan</h2>
+
+      <div id="summary" class="summary-wrap"></div>
+
+      <div class="toolbar">
+        <input id="filterNama" placeholder="Cari nama…" oninput="renderTable()">
+        <select id="filterKelas" onchange="renderTable()">
+          <option value="">Semua kelas</option>
+        </select>
+        <select id="filterStatus" onchange="renderTable()">
+          <option value="">Semua status terkini</option>
+          <option>Masih terkesan</option>
+          <option>Pulang</option>
+          <option>PPS bertukar</option>
+          <option>Kembali sekolah</option>
+        </select>
+        <select id="filterPenempatan" onchange="renderTable()">
+          <option value="">Semua penempatan</option>
+          <option>Di rumah sendiri</option>
+          <option>Berpindah ke rumah ibu</option>
+          <option>Berpindah ke rumah saudara</option>
+          <option>Di PPS</option>
+        </select>
+
+        <button class="btn-secondary btn-small" onclick="exportCsv()">Eksport CSV</button>
+        <button class="btn-secondary btn-small" onclick="triggerImport()">Import CSV</button>
+        <button class="btn-secondary btn-small" onclick="printAll()">Cetak Semua</button>
+        <button class="btn-danger btn-small" onclick="clearAll()">Padam Semua</button>
+
+        <input type="file" id="fileInput" accept=".csv" style="display:none" onchange="handleImport(event)">
+      </div>
+
+      <div style="max-height:430px;overflow:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Nama</th>
+              <th>Kelas</th>
+              <th>Tarikh Mula</th>
+              <th>Status Terkini</th>
+              <th>Penempatan</th>
+              <th>No Tel Penjaga</th>
+              <th>Tindakan</th>
+              <th>#</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'hubBanjirMuridRecordsSKCM';
+
+  // 1. Kelas: SAFA & MARWA untuk PRA hingga Tahun 6
+  const KELAS_LIST = [
+    'PRA-SAFA','PRA-MARWA',
+    '1 SAFA','1 MARWA',
+    '2 SAFA','2 MARWA',
+    '3 SAFA','3 MARWA',
+    '4 SAFA','4 MARWA',
+    '5 SAFA','5 MARWA',
+    '6 SAFA','6 MARWA'
+  ];
+
+  function initKelasDropdowns() {
+    const kelasSelect = document.getElementById('kelas');
+    const filterKelas = document.getElementById('filterKelas');
+
+    kelasSelect.innerHTML = '<option value="">-- Pilih Kelas --</option>';
+    KELAS_LIST.forEach(k => {
+      const opt = document.createElement('option');
+      opt.value = k;
+      opt.textContent = k;
+      kelasSelect.appendChild(opt);
+    });
+
+    filterKelas.innerHTML = '<option value="">Semua kelas</option>';
+    KELAS_LIST.forEach(k => {
+      const opt = document.createElement('option');
+      opt.value = k;
+      opt.textContent = k;
+      filterKelas.appendChild(opt);
+    });
+  }
+
+  function loadRecords() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch(e) {
+      console.error(e);
+      return [];
+    }
+  }
+
+  function saveRecords(records) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  }
+
+  function resetForm() {
+    document.getElementById('recordId').value = '';
+    ['namaMurid','alamat','lokasiPps','tindakan','pegawai','catatan','telPenjaga']
+      .forEach(id => document.getElementById(id).value = '');
+    ['kelas','statusKeselamatan','statusPenempatan','statusTerkini']
+      .forEach(id => document.getElementById(id).value = '');
+    document.getElementById('tarikhMula').value = '';
+    // tarikh status kekal (biasanya hari ini)
+  }
+
+  function saveRecord() {
+    const recId = document.getElementById('recordId').value || 'R'+Date.now();
+    const record = {
+      id: recId,
+      namaMurid: document.getElementById('namaMurid').value.trim(),
+      kelas: document.getElementById('kelas').value,
+      tarikhMula: document.getElementById('tarikhMula').value,
+      alamat: document.getElementById('alamat').value.trim(),
+      telPenjaga: document.getElementById('telPenjaga').value.trim(),
+      statusKeselamatan: document.getElementById('statusKeselamatan').value,
+      statusPenempatan: document.getElementById('statusPenempatan').value,
+      lokasiPps: document.getElementById('lokasiPps').value.trim(),
+      tarikhStatus: document.getElementById('tarikhStatus').value,
+      statusTerkini: document.getElementById('statusTerkini').value,
+      tindakan: document.getElementById('tindakan').value.trim(),
+      pegawai: document.getElementById('pegawai').value.trim(),
+      catatan: document.getElementById('catatan').value.trim()
+    };
+
+    if (!record.namaMurid || !record.kelas) {
+      alert('Nama murid dan kelas wajib diisi.');
+      return;
+    }
+
+    let records = loadRecords();
+    const idx = records.findIndex(r => r.id === recId);
+    if (idx >= 0) {
+      records[idx] = record;
+    } else {
+      records.push(record);
+    }
+    saveRecords(records);
+    resetForm();
+    renderTable();
+    alert('Rekod berjaya disimpan.');
+  }
+
+  // 4. Auto isi dari Nama (guna data master yang diimport)
+  function autoFillByName() {
+    const name = document.getElementById('namaMurid').value.trim().toLowerCase();
+    if (!name) {
+      alert('Sila isi nama murid dahulu.');
+      return;
+    }
+    const records = loadRecords();
+    const match = records.find(r => (r.namaMurid || '').toLowerCase() === name);
+    if (!match) {
+      alert('Tiada padanan nama dalam data. Sila pastikan ejaan sama seperti data master / CSV.');
+      return;
+    }
+
+    if (match.kelas) document.getElementById('kelas').value = match.kelas;
+    if (match.alamat) document.getElementById('alamat').value = match.alamat;
+    if (match.telPenjaga) document.getElementById('telPenjaga').value = match.telPenjaga;
+    alert('Maklumat asas (kelas/alamat/no telefon) diisi dari data master.');
+  }
+
+  function editRecord(id) {
+    const records = loadRecords();
+    const rec = records.find(r => r.id === id);
+    if (!rec) return;
+    document.getElementById('recordId').value = rec.id;
+    document.getElementById('namaMurid').value = rec.namaMurid || '';
+    document.getElementById('kelas').value = rec.kelas || '';
+    document.getElementById('tarikhMula').value = rec.tarikhMula || '';
+    document.getElementById('alamat').value = rec.alamat || '';
+    document.getElementById('telPenjaga').value = rec.telPenjaga || '';
+    document.getElementById('statusKeselamatan').value = rec.statusKeselamatan || '';
+    document.getElementById('statusPenempatan').value = rec.statusPenempatan || '';
+    document.getElementById('lokasiPps').value = rec.lokasiPps || '';
+    document.getElementById('tarikhStatus').value = rec.tarikhStatus || '';
+    document.getElementById('statusTerkini').value = rec.statusTerkini || '';
+    document.getElementById('tindakan').value = rec.tindakan || '';
+    document.getElementById('pegawai').value = rec.pegawai || '';
+    document.getElementById('catatan').value = rec.catatan || '';
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  function deleteRecord(id) {
+    if (!confirm('Padam rekod ini?')) return;
+    let records = loadRecords();
+    records = records.filter(r => r.id !== id);
+    saveRecords(records);
+    renderTable();
+  }
+
+  // 3. Kad jumlah lebih besar & jelas + pecahan penempatan
+  function renderSummary(records) {
+    const total = records.length;
+    const masih = records.filter(r => r.statusTerkini === 'Masih terkesan').length;
+    const pps   = records.filter(r => r.statusPenempatan === 'Di PPS').length;
+    const rumah = records.filter(r => r.statusPenempatan === 'Di rumah sendiri').length;
+    const pindah = records.filter(r => r.statusPenempatan === 'Berpindah ke rumah ibu' || r.statusPenempatan === 'Berpindah ke rumah saudara').length;
+    const pulang= records.filter(r => r.statusTerkini === 'Pulang' || r.statusTerkini === 'Kembali sekolah').length;
+
+    document.getElementById('summary').innerHTML = `
+      <div class="chip">
+        <span>${total}</span>
+        <small>Jumlah murid direkod</small>
+      </div>
+      <div class="chip">
+        <span>${masih}</span>
+        <small>Masih terkesan</small>
+      </div>
+      <div class="chip">
+        <span>${pulang}</span>
+        <small>Telah pulang / kembali sekolah</small>
+      </div>
+      <div class="chip">
+        <span>${pps}</span>
+        <small>Di PPS</small>
+      </div>
+      <div class="chip">
+        <span>${rumah}</span>
+        <small>Di rumah sendiri</small>
+      </div>
+      <div class="chip">
+        <span>${pindah}</span>
+        <small>Berpindah rumah ibu/saudara</small>
+      </div>
+    `;
+  }
+
+  function renderTable() {
+    const records = loadRecords();
+    const nama = document.getElementById('filterNama').value.toLowerCase();
+    const kelas = document.getElementById('filterKelas').value;
+    const status = document.getElementById('filterStatus').value;
+    const penempatan = document.getElementById('filterPenempatan').value;
+
+    let filtered = records;
+    if (nama) {
+      filtered = filtered.filter(r => (r.namaMurid || '').toLowerCase().includes(nama));
+    }
+    if (kelas) {
+      filtered = filtered.filter(r => r.kelas === kelas);
+    }
+    if (status) {
+      filtered = filtered.filter(r => r.statusTerkini === status);
+    }
+    if (penempatan) {
+      filtered = filtered.filter(r => r.statusPenempatan === penempatan);
+    }
+
+    // Susun paling baru di atas
+    filtered.sort((a,b) => (b.id||'').localeCompare(a.id||''));
+
+    const tbody = document.getElementById('tableBody');
+    tbody.innerHTML = filtered.map(r => {
+      let badgeClass = 'badge';
+      if (r.statusTerkini === 'Masih terkesan') badgeClass += ' badge-alert';
+      else if (r.statusTerkini === 'Pulang' || r.statusTerkini === 'Kembali sekolah') badgeClass += ' badge-ok';
+      else if (r.statusTerkini === 'PPS bertukar') badgeClass += ' badge-danger';
+
+      const tindakanRingkas = r.tindakan ? (r.tindakan.length > 30 ? r.tindakan.slice(0,30)+'…' : r.tindakan) : '-';
+
+      return `
+        <tr>
+          <td>${r.namaMurid || ''}</td>
+          <td>${r.kelas || ''}</td>
+          <td>${r.tarikhMula || ''}</td>
+          <td><span class="${badgeClass}">${r.statusTerkini || '-'}</span></td>
+          <td>${r.statusPenempatan || '-'}</td>
+          <td>${r.telPenjaga || '-'}</td>
+          <td><span class="muted">${tindakanRingkas}</span></td>
+          <td>
+            <button class="btn-small btn-secondary" onclick="editRecord('${r.id}')">Edit</button>
+            <button class="btn-small btn-primary" onclick="printRecord('${r.id}')">Cetak</button>
+            <button class="btn-small btn-danger" onclick="deleteRecord('${r.id}')">Padam</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    renderSummary(records);
+  }
+
+  // 2. Import / eksport CSV (boleh guna juga untuk master murid)
+  function exportCsv() {
+    const records = loadRecords();
+    if (!records.length) {
+      alert('Tiada data untuk dieksport.');
+      return;
+    }
+    const header = [
+      'ID','NAMA_MURID','KELAS','TARIKH_MULA_TERLIBAT','ALAMAT_TERKESAN',
+      'NO_TEL_PENJAGA',
+      'STATUS_KESELAMATAN','STATUS_PENEMPATAN','LOKASI_PPS','TARIKH_STATUS_TERKINI',
+      'STATUS_TERKINI','TINDAKAN','PEGAWAI','CATATAN'
+    ];
+    const rows = records.map(r => [
+      r.id,r.namaMurid,r.kelas,r.tarikhMula,r.alamat,
+      r.telPenjaga,
+      r.statusKeselamatan,r.statusPenempatan,r.lokasiPps,r.tarikhStatus,
+      r.statusTerkini,r.tindakan,r.pegawai,r.catatan
+    ]);
+    const csv = [header, ...rows]
+      .map(row => row.map(v => `"${(v||'').replace(/"/g,'""')}"`).join(','))
+      .join('\r\n');
+
+    const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    const today = new Date().toISOString().slice(0,10);
+    a.download = `hub-banjir-murid-skcm-${today}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function triggerImport() {
+    document.getElementById('fileInput').value = '';
+    document.getElementById('fileInput').click();
+  }
+
+  function handleImport(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    if (!confirm('Data CSV akan DITAMBAH / KEMASKINI rekod sedia ada. Teruskan?')) {
+      event.target.value = '';
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const text = e.target.result;
+      const lines = text.split(/\r?\n/).filter(l => l.trim() !== '');
+      if (!lines.length) {
+        alert('Fail CSV kosong.');
+        return;
+      }
+      const headers = lines[0].split(',').map(h => h.replace(/^"|"$/g,'').trim().toUpperCase());
+
+      function idx(name){
+        return headers.indexOf(name.toUpperCase());
+      }
+
+      const idxId   = idx('ID');
+      const idxNama = idx('NAMA_MURID');
+      const idxKls  = idx('KELAS');
+      const idxTarM = idx('TARIKH_MULA_TERLIBAT');
+      const idxAlm  = idx('ALAMAT_TERKESAN');
+      const idxTel  = idx('NO_TEL_PENJAGA');
+      const idxSKes = idx('STATUS_KESELAMATAN');
+      const idxSPen = idx('STATUS_PENEMPATAN');
+      const idxLok  = idx('LOKASI_PPS');
+      const idxTarS = idx('TARIKH_STATUS_TERKINI');
+      const idxSTer = idx('STATUS_TERKINI');
+      const idxTind = idx('TINDAKAN');
+      const idxPeg  = idx('PEGAWAI');
+      const idxCat  = idx('CATATAN');
+
+      let records = loadRecords();
+      let counter = 0;
+
+      for (let i=1;i<lines.length;i++){
+        const cols = lines[i].split(',').map(c => c.replace(/^"|"$/g,''));
+        if (!cols.length) continue;
+
+        function val(ix){ return ix>=0 && ix<cols.length ? cols[ix].trim() : ''; }
+
+        const nama = val(idxNama);
+        const kelas = val(idxKls);
+        if (!nama && !kelas) continue; // baris kosong
+
+        const rec = {
+          id: val(idxId) || ('IMP'+Date.now()+('_'+counter++)),
+          namaMurid: nama,
+          kelas: kelas,
+          tarikhMula: val(idxTarM),
+          alamat: val(idxAlm),
+          telPenjaga: val(idxTel),
+          statusKeselamatan: val(idxSKes),
+          statusPenempatan: val(idxSPen),
+          lokasiPps: val(idxLok),
+          tarikhStatus: val(idxTarS),
+          statusTerkini: val(idxSTer),
+          tindakan: val(idxTind),
+          pegawai: val(idxPeg),
+          catatan: val(idxCat)
+        };
+
+        // Jika ID sama wujud, overwrite; jika tidak, tambah baru
+        const idxExisting = records.findIndex(r => r.id === rec.id);
+        if (idxExisting >= 0) records[idxExisting] = rec;
+        else records.push(rec);
+      }
+
+      saveRecords(records);
+      renderTable();
+      alert('Import CSV selesai. Untuk master murid, cukup ada lajur: NAMA_MURID, KELAS, ALAMAT_TERKESAN, NO_TEL_PENJAGA.');
+    };
+    reader.readAsText(file,'utf-8');
+  }
+
+  function clearAll() {
+    if (!confirm('Padam semua data banjir dalam pelayar ini?')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    renderTable();
+  }
+
+  function printRecord(id) {
+    const records = loadRecords();
+    const r = records.find(x => x.id === id);
+    if (!r) return alert('Rekod tidak ditemui.');
+
+    const w = window.open('', '_blank');
+    w.document.write(`
+      <html>
+      <head>
+        <title>Cetak Rekod - ${r.namaMurid}</title>
+        <style>
+          body{font-family:Arial; padding:20px;font-size:13px;}
+          h2{margin-bottom:0;}
+          table{width:100%; border-collapse:collapse; margin-top:10px;}
+          td{padding:6px 4px; border-bottom:1px solid #ddd; vertical-align:top;}
+          .label{width:30%; font-weight:bold;}
+        </style>
+      </head>
+      <body>
+        <h2>Rekod Kesan Banjir Murid</h2>
+        <p><i>HEM SKCM</i></p>
+        <table>
+          <tr><td class="label">Nama Murid</td><td>${r.namaMurid}</td></tr>
+          <tr><td class="label">Kelas</td><td>${r.kelas}</td></tr>
+          <tr><td class="label">Tarikh Mula Terlibat</td><td>${r.tarikhMula || '-'}</td></tr>
+          <tr><td class="label">Alamat Terkesan</td><td>${r.alamat || '-'}</td></tr>
+          <tr><td class="label">No Telefon Penjaga</td><td>${r.telPenjaga || '-'}</td></tr>
+          <tr><td class="label">Status Keselamatan</td><td>${r.statusKeselamatan || '-'}</td></tr>
+          <tr><td class="label">Status Penempatan</td><td>${r.statusPenempatan || '-'}</td></tr>
+          <tr><td class="label">Lokasi PPS</td><td>${r.lokasiPps || '-'}</td></tr>
+          <tr><td class="label">Status Terkini</td><td>${r.statusTerkini || '-'}</td></tr>
+          <tr><td class="label">Tarikh Status</td><td>${r.tarikhStatus || '-'}</td></tr>
+          <tr><td class="label">Tindakan / Cadangan</td><td>${r.tindakan || '-'}</td></tr>
+          <tr><td class="label">Pegawai / Guru</td><td>${r.pegawai || '-'}</td></tr>
+          <tr><td class="label">Catatan Tambahan</td><td>${r.catatan || '-'}</td></tr>
+        </table>
+        <br><br>
+        <button onclick="window.print()">Cetak</button>
+      </body>
+      </html>
+    `);
+  }
+
+  function printAll() {
+    const records = loadRecords();
+    if (!records.length) {
+      alert('Tiada rekod untuk dicetak.');
+      return;
+    }
+    const w = window.open('', '_blank');
+
+    let rows = records.map(r => `
+      <tr>
+        <td>${r.namaMurid}</td>
+        <td>${r.kelas}</td>
+        <td>${r.tarikhMula || '-'}</td>
+        <td>${r.statusTerkini || '-'}</td>
+        <td>${r.statusPenempatan || '-'}</td>
+        <td>${r.telPenjaga || '-'}</td>
+      </tr>
+    `).join('');
+
+    w.document.write(`
+      <html>
+      <head>
+        <title>Senarai Murid Terkesan Banjir</title>
+        <style>
+          body{font-family:Arial; padding:20px;font-size:13px;}
+          table{width:100%; border-collapse:collapse;}
+          th,td{border:1px solid #888; padding:6px;}
+          th{background:#eee;}
+        </style>
+      </head>
+      <body>
+        <h2>Senarai Murid Terkesan Banjir</h2>
+        <p><i>HEM SKCM</i></p>
+        <table>
+          <tr>
+            <th>Nama Murid</th>
+            <th>Kelas</th>
+            <th>Tarikh Mula</th>
+            <th>Status Terkini</th>
+            <th>Penempatan</th>
+            <th>No Tel Penjaga</th>
+          </tr>
+          ${rows}
+        </table>
+        <br>
+        <button onclick="window.print()">Cetak</button>
+      </body>
+      </html>
+    `);
+  }
+
+  (function init() {
+    initKelasDropdowns();
+    const today = new Date().toISOString().slice(0,10);
+    const tarikhStatus = document.getElementById('tarikhStatus');
+    if (tarikhStatus && !tarikhStatus.value) tarikhStatus.value = today;
+    renderTable();
+  })();
+</script>
+</body>
+</html>
